@@ -3,6 +3,9 @@ package il.ac.tau.cs.software1.bigram;
 import java.io.IOException;
 import java.util.Locale;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
+
 public class BigramModel {
     public static final int MAX_VOCABULARY_SIZE = 14500;
     public static final String VOC_FILE_SUFFIX = ".voc";
@@ -79,9 +82,46 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        // TODO: implement
-        return null;
+        String[] tempVocabulary = new String[MAX_VOCABULARY_SIZE];
+        int count = 0;
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+            String line;
+            while (count < MAX_VOCABULARY_SIZE && (line = reader.readLine()) != null) {
+                String trimmedLine = line.trim();
+                if (trimmedLine.isEmpty()) {
+                    continue;
+                }
+                String[] tokens = trimmedLine.split("\\s+");
+                for (String token : tokens) {
+                    String normalized = normalizeWord(token);
+                    if (normalized != null && !containsWord(tempVocabulary, count, normalized)) {
+                        tempVocabulary[count] = normalized;
+                        count++;
+                        if (count == MAX_VOCABULARY_SIZE) {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        String[] vocabulary = new String[count];
+        for (int i = 0; i < count; i++) {
+            vocabulary[i] = tempVocabulary[i];
+        }
+        return vocabulary;
     }
+
+    private static boolean containsWord(String[] words, int count, String word) {
+        for (int i = 0; i < count; i++) {
+            if (word.equals(words[i])) {
+                return true;
+            }
+        }
+        return false;
+    }    
+    
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
